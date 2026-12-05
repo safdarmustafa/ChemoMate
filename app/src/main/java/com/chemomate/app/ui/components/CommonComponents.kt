@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,18 +24,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.ripple
 import com.chemomate.app.ui.theme.*
 
 @Composable
 fun GradientCard(
     modifier: Modifier = Modifier,
     gradientColors: List<Color> = listOf(GradientRoseStart, GradientRoseEnd),
-    cornerRadius: Dp = 20.dp,
+    cornerRadius: Dp = 22.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
-        modifier = modifier.shadow(8.dp, RoundedCornerShape(cornerRadius)),
+        modifier = modifier.shadow(10.dp, RoundedCornerShape(cornerRadius)),
         shape = RoundedCornerShape(cornerRadius),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
@@ -60,7 +60,7 @@ fun GradientButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (isPressed) 0.96f else 1f,
+        if (isPressed) 0.97f else 1f,
         animationSpec = tween(100),
         label = "buttonScale"
     )
@@ -68,12 +68,12 @@ fun GradientButton(
     Box(
         modifier = modifier
             .scale(scale)
-            .height(54.dp)
-            .shadow(if (enabled) 6.dp else 0.dp, RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
+            .height(56.dp)
+            .shadow(if (enabled) 8.dp else 0.dp, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(
                 if (enabled) Brush.linearGradient(gradientColors)
-                else Brush.linearGradient(listOf(Color.Gray, Color.Gray))
+                else Brush.linearGradient(listOf(Color.Gray.copy(alpha = 0.4f), Color.Gray.copy(alpha = 0.4f)))
             )
             .clickable(
                 interactionSource = interactionSource,
@@ -85,16 +85,17 @@ fun GradientButton(
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
                 color = Color.White,
-                strokeWidth = 2.dp
+                strokeWidth = 2.5.dp
             )
         } else {
             Text(
                 text = text,
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
+                fontSize = 16.sp,
+                letterSpacing = 0.sp
             )
         }
     }
@@ -113,7 +114,7 @@ fun ActionTile(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (isPressed) 0.95f else 1f,
+        if (isPressed) 0.96f else 1f,
         animationSpec = tween(100),
         label = "tileScale"
     )
@@ -121,8 +122,8 @@ fun ActionTile(
     Card(
         modifier = modifier
             .scale(scale)
-            .shadow(4.dp, RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+            .shadow(4.dp, RoundedCornerShape(22.dp)),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
         onClick = onClick
     ) {
@@ -135,25 +136,26 @@ fun ActionTile(
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(iconTint.copy(alpha = 0.12f)),
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(iconTint.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = title,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = iconTint
                 )
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
                 title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             subtitle?.let {
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
@@ -183,7 +185,7 @@ fun SectionHeader(
         )
         if (action != null && onAction != null) {
             TextButton(onClick = onAction) {
-                Text(action, color = MaterialTheme.colorScheme.primary)
+                Text(action, color = Rose50, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
         }
     }
@@ -197,12 +199,12 @@ fun StatusChip(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = color.copy(alpha = 0.12f)
+        shape = RoundedCornerShape(10.dp),
+        color = color.copy(alpha = 0.1f)
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             color = color

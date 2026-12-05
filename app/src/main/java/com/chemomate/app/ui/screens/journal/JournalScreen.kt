@@ -1,5 +1,8 @@
 package com.chemomate.app.ui.screens.journal
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,7 +55,8 @@ fun JournalScreen(
                 onClick = viewModel::showEditor,
                 containerColor = Plum40,
                 contentColor = Color.White,
-                shape = CircleShape
+                shape = CircleShape,
+                modifier = Modifier.shadow(12.dp, CircleShape)
             ) {
                 Icon(Icons.Default.Edit, contentDescription = "Write")
             }
@@ -62,10 +68,16 @@ fun JournalScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(modifier = Modifier.height(16.dp))
-                Text("Start your journey journal", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Write about your feelings, milestones, and experiences", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                Box(
+                    modifier = Modifier.size(88.dp).clip(CircleShape).background(Plum40.copy(alpha = 0.08f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(44.dp), tint = Plum40.copy(alpha = 0.4f))
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+                Text("Start your journey journal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Write about your feelings, milestones,\nand experiences", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline, lineHeight = 18.sp)
             }
         } else {
             LazyColumn(
@@ -78,16 +90,24 @@ fun JournalScreen(
                     val moodColor = when (entry.mood) {
                         "good" -> MoodGood; "okay" -> MoodOkay; "low" -> MoodLow; else -> MoodBad
                     }
+                    val moodEmoji = when (entry.mood) {
+                        "good" -> "Great"; "okay" -> "Okay"; "low" -> "Low"; else -> "Tough"
+                    }
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier.shadow(4.dp, RoundedCornerShape(20.dp)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier.size(8.dp).clip(CircleShape).background(moodColor)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
                                 Text(entry.title.ifBlank { "Untitled" }, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                                StatusChip(entry.mood.replaceFirstChar { it.uppercase() }, moodColor)
+                                StatusChip(moodEmoji, moodColor)
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 entry.content,
                                 maxLines = 3,
@@ -96,7 +116,7 @@ fun JournalScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 20.sp
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 dateFormat.format(Date(entry.timestamp)),
                                 style = MaterialTheme.typography.bodySmall,
@@ -119,21 +139,22 @@ private fun JournalEditorDialog(onDismiss: () -> Unit, onSave: (String, String, 
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
     var mood by remember { mutableStateOf("okay") }
-    val moods = listOf("good", "okay", "low", "bad")
+    val moods = listOf("good" to "Great", "okay" to "Okay", "low" to "Low", "bad" to "Tough")
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         title = { Text("Write Entry", fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("Title") },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Plum40, focusedLabelColor = Plum40)
                 )
                 OutlinedTextField(
                     value = content,
@@ -141,20 +162,22 @@ private fun JournalEditorDialog(onDismiss: () -> Unit, onSave: (String, String, 
                     label = { Text("How are you feeling today?") },
                     minLines = 4,
                     maxLines = 8,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Plum40, focusedLabelColor = Plum40)
                 )
-                Text("Mood", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    moods.forEach { m ->
-                        val moodColor = when (m) {
-                            "good" -> MoodGood; "okay" -> MoodOkay; "low" -> MoodLow; else -> MoodBad
-                        }
+                Text("How's your mood?", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    moods.forEach { (key, label) ->
+                        val moodColor = when (key) { "good" -> MoodGood; "okay" -> MoodOkay; "low" -> MoodLow; else -> MoodBad }
                         FilterChip(
-                            selected = mood == m,
-                            onClick = { mood = m },
-                            label = { Text(m.replaceFirstChar { it.uppercase() }) },
-                            shape = RoundedCornerShape(10.dp),
+                            selected = mood == key,
+                            onClick = { mood = key },
+                            label = { Text(label, fontSize = 13.sp) },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = moodColor.copy(alpha = 0.15f),
                                 selectedLabelColor = moodColor
@@ -168,7 +191,7 @@ private fun JournalEditorDialog(onDismiss: () -> Unit, onSave: (String, String, 
             TextButton(
                 onClick = { onSave(title, content, mood) },
                 enabled = content.isNotBlank()
-            ) { Text("Save", fontWeight = FontWeight.Bold) }
+            ) { Text("Save", fontWeight = FontWeight.Bold, color = Plum40) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
